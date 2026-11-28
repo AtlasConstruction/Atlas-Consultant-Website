@@ -3,7 +3,19 @@ import { blogTopics } from "@/lib/site-data";
 
 export const metadata = {
   title: "Structural Audit, Repair and Waterproofing Blog",
-  description: "SEO-focused insights for housing societies on structural audit, building repairs, waterproofing, PMC, tendering and redevelopment."
+  description: "SEO-focused insights for housing societies on structural audit, building repairs, waterproofing, PMC, tendering and redevelopment.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    title: "Structural Audit, Repair and Waterproofing Blog | Atlas Consultant",
+    description: "Practical engineering insights for housing societies on audits, repairs, waterproofing, PMC, tendering and redevelopment.",
+    url: "/blog",
+    type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Atlas Consultant Blog",
+    description: "Practical engineering insights for housing societies across Mumbai MMR."
+  }
 };
 
 export default function BlogPage() {

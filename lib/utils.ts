@@ -6,5 +6,5 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function absoluteUrl(path = "") {
-  return `https://atlasconsultant.in${path}`;
+  return `https://www.atlasconsultant.in${path}`;
 }

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, Phone } from "lucide-react";
 import { Button } from "@/components/button";
-import { FaqSchema, JsonLd } from "@/components/schema";
+import { BreadcrumbSchema, FaqSchema, JsonLd } from "@/components/schema";
 import { LeadForm } from "@/components/lead-form";
 import { SectionHeading } from "@/components/section-heading";
-import { company, projects, services } from "@/lib/site-data";
+import { company, landingPages, projects, services } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/utils";
 
 type Props = {
@@ -26,12 +26,53 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = getService(slug);
   if (!service) return {};
+  const title = service.slug === "project-management-consultancy"
+    ? "Project Management Consultancy for Building Repairs | Atlas Consultant"
+    : `${service.title} | Atlas Consultant MMR`;
+  const description = service.summary;
+  const url = `/services/${service.slug}`;
   return {
-    title: `${service.title} | Atlas Consultant MMR`,
-    description: service.summary,
-    alternates: { canonical: `/services/${service.slug}` },
-    keywords: service.keywords
+    title,
+    description,
+    alternates: { canonical: url },
+    keywords: service.keywords,
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      images: [{ url: "/best-structural-audit-consultants-mumbai.png", width: 1366, height: 768, alt: service.title }]
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/best-structural-audit-consultants-mumbai.png"]
+    },
+    robots: { index: true, follow: true }
   };
+}
+
+const relatedServiceSlugs: Record<string, string[]> = {
+  "structural-audit": ["ndt-testing-coordination", "building-repair-rehabilitation", "project-management-consultancy"],
+  "structural-engineering": ["structural-audit", "building-repair-rehabilitation", "redevelopment-consultancy"],
+  "building-repair-rehabilitation": ["structural-audit", "project-management-consultancy", "waterproofing-consultancy"],
+  "waterproofing-consultancy": ["building-repair-rehabilitation", "project-management-consultancy", "plumbing-utility-consultancy"],
+  "ndt-testing-coordination": ["structural-audit", "structural-engineering", "building-repair-rehabilitation"],
+  "project-management-consultancy": ["building-repair-rehabilitation", "tendering", "waterproofing-consultancy"],
+  "redevelopment-consultancy": ["structural-audit", "structural-engineering", "society-engineering-advisory"],
+  "plumbing-utility-consultancy": ["waterproofing-consultancy", "building-repair-rehabilitation", "society-engineering-advisory"],
+  "painting-protective-coating-consultancy": ["building-repair-rehabilitation", "waterproofing-consultancy", "project-management-consultancy"],
+  "beautification-horticulture-consultancy": ["waterproofing-consultancy", "plumbing-utility-consultancy", "society-engineering-advisory"],
+  "society-engineering-advisory": ["structural-audit", "project-management-consultancy", "building-repair-rehabilitation"],
+  "municipal-technical-coordination": ["structural-audit", "redevelopment-consultancy", "society-engineering-advisory"]
+};
+
+function getRelatedServices(serviceSlug: string) {
+  const slugs = relatedServiceSlugs[serviceSlug] || [];
+  return slugs
+    .map((item) => services.find((service) => service.slug === item))
+    .filter((service): service is (typeof services)[number] => Boolean(service));
 }
 
 export default async function ServicePage({ params }: Props) {
@@ -40,36 +81,42 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
   const Icon = service.icon;
   const faqItems = service.faqs.map(([question, answer]) => ({ question, answer }));
-  const relatedServices = services.filter((item) => item.slug !== service.slug).slice(0, 3);
+  const relatedServices = getRelatedServices(service.slug);
+  const localServicePages = landingPages.filter(([, , , serviceSlug]) => serviceSlug === service.slug).slice(0, 4);
   const relatedProjects = projects.slice(0, 3);
 
   return (
     <main>
       <FaqSchema faqs={faqItems} />
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Services", url: "/services" },
+          { name: service.title, url: `/services/${service.slug}` }
+        ]}
+      />
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "Service",
+          "@id": absoluteUrl(`/services/${service.slug}#service`),
           name: service.title,
-          provider: { "@type": "Organization", name: "ATLAS CONSULTANT" },
-          areaServed: "Mumbai Metropolitan Region",
+          provider: { "@id": absoluteUrl("/#organization") },
+          areaServed: ["Mumbai", "Thane", "Navi Mumbai", "Mira Bhayandar", "Vasai Virar", "Mumbai Metropolitan Region"],
           url: absoluteUrl(`/services/${service.slug}`),
           description: service.summary,
-          serviceType: service.includes.slice(0, 8)
+          serviceType: service.includes.slice(0, 8),
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: `${service.title} scope`,
+            itemListElement: service.includes.slice(0, 12).map((item) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: item }
+            }))
+          }
         }}
       />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: "Services", item: absoluteUrl("/services") },
-            { "@type": "ListItem", position: 3, name: service.title, item: absoluteUrl(`/services/${service.slug}`) }
-          ]
-        }}
-      />
-      <section className="blueprint bg-navy-950 py-20 text-white">
+      <section className="blueprint bg-brand-primary py-20 text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_0.8fr] lg:px-8">
           <div>
             <nav className="mb-8 flex flex-wrap gap-2 text-sm font-semibold text-white/62" aria-label="Breadcrumb">
@@ -164,6 +211,18 @@ export default async function ServicePage({ params }: Props) {
                 </Link>
               ))}
             </div>
+            {localServicePages.length > 0 ? (
+              <>
+                <h3 className="mt-8 text-lg font-black text-navy-950">Local consultancy pages</h3>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {localServicePages.map(([pageSlug, title]) => (
+                    <Link key={pageSlug} href={`/${pageSlug}`} className="rounded-full border border-navy-100 px-4 py-2 text-sm font-bold text-navy-800 transition hover:border-gold-500">
+                      {title}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            ) : null}
           </div>
           <div className="mt-10 text-center">
             <Link href="/contact" className="font-black text-gold-700">Request a technical review for your society or property</Link>

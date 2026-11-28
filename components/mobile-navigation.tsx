@@ -79,7 +79,7 @@ export function MobileNavigation() {
       </button>
 
       <div
-        className={`fixed inset-0 z-40 bg-navy-950/35 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
+        className={`fixed inset-0 z-40 bg-brand-primary/30 backdrop-blur-sm transition-opacity duration-300 ease-in-out ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setOpen(false)}
@@ -103,7 +103,7 @@ export function MobileNavigation() {
                 href={link.href}
                 tabIndex={open ? 0 : -1}
                 className={`rounded-md px-4 py-3 text-base font-black transition duration-200 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-offset-2 ${
-                  active ? "bg-navy-950 text-white" : "text-navy-800 hover:bg-navy-50 hover:text-navy-950"
+                  active ? "bg-brand-primary text-white" : "text-navy-800 hover:bg-navy-50 hover:text-navy-950"
                 } ${open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
                 style={{ transitionDelay: open ? `${80 + index * 35}ms` : "0ms" }}
               >

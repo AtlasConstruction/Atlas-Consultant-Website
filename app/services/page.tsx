@@ -8,7 +8,22 @@ import { absoluteUrl } from "@/lib/utils";
 export const metadata = {
   title: "Our Engineering Services | Structural, Repair, Waterproofing & PMC Consultants",
   description:
-    "Atlas Consultant provides structural engineering, building repair consultancy, waterproofing diagnosis, PMC, redevelopment advisory and technical consultancy services for housing societies and commercial buildings across Mumbai, Thane, Navi Mumbai and the MMR."
+    "Atlas Consultant provides structural engineering, building repair consultancy, waterproofing diagnosis, PMC, redevelopment advisory and technical consultancy services for housing societies and commercial buildings across Mumbai, Thane, Navi Mumbai and the MMR.",
+  alternates: { canonical: "/services" },
+  openGraph: {
+    title: "Our Engineering Services | Atlas Consultant",
+    description:
+      "Structural engineering, building repair, waterproofing, PMC and redevelopment consultancy services for housing societies and commercial buildings across MMR.",
+    url: "/services",
+    type: "website",
+    images: [{ url: "/best-structural-audit-consultants-mumbai.png", width: 1366, height: 768, alt: "Atlas Consultant engineering services" }]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Our Engineering Services | Atlas Consultant",
+    description: "Engineering consultancy services for structural audits, building repair, waterproofing, PMC and redevelopment across MMR.",
+    images: ["/best-structural-audit-consultants-mumbai.png"]
+  }
 };
 
 export default function ServicesPage() {
@@ -28,7 +43,7 @@ export default function ServicesPage() {
         }}
       />
 
-      <section className="blueprint bg-navy-950 py-20 text-white">
+      <section className="blueprint bg-brand-primary py-20 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-black uppercase tracking-[0.18em] text-gold-300">Our Engineering Services</p>
           <h1 className="mt-3 max-w-5xl text-4xl font-black leading-tight md:text-6xl">

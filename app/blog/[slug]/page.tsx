@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { LeadForm } from "@/components/lead-form";
-import { FaqSchema } from "@/components/schema";
-import { blogTopics, faqs } from "@/lib/site-data";
+import { BreadcrumbSchema, FaqSchema, JsonLd } from "@/components/schema";
+import { blogTopics, faqs, services } from "@/lib/site-data";
+import { absoluteUrl } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -15,6 +16,13 @@ function getPost(slug: string) {
 
 const licenseGuideSlug = "maharashtra-bpms-bmc-structural-engineer-license";
 
+function getPostDescription(post: NonNullable<ReturnType<typeof getPost>>) {
+  if ("metaDescription" in post) return post.metaDescription;
+  return post.slug === licenseGuideSlug
+    ? "Understand the difference between Maharashtra BPMS Structural Engineer registration and the separate BMC Structural Engineer license for Mumbai building proposals."
+    : `${post.title}: practical guidance for Mumbai MMR housing societies on inspection, documentation, repair planning, tendering and consultant-led quality control.`;
+}
+
 export function generateStaticParams() {
   return blogTopics.map((post) => ({ slug: post.slug }));
 }
@@ -23,13 +31,140 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
+  const description = getPostDescription(post);
   return {
     title: post.title,
-    description:
-      post.slug === licenseGuideSlug
-        ? "Understand the difference between Maharashtra BPMS Structural Engineer registration and the separate BMC Structural Engineer license for Mumbai building proposals."
-        : `${post.title}: a detailed guide for Mumbai Metropolitan Region housing societies by Atlas Consultant.`
+    description,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      title: post.title,
+      description,
+      url: `/blog/${post.slug}`,
+      type: "article",
+      images: [{ url: "/best-structural-audit-consultants-mumbai.png", width: 1366, height: 768, alt: post.title }]
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description,
+      images: ["/best-structural-audit-consultants-mumbai.png"]
+    },
+    robots: { index: true, follow: true }
   };
+}
+
+function ProvidedArticle({ post }: { post: NonNullable<ReturnType<typeof getPost>> }) {
+  const content = "content" in post ? post.content : undefined;
+  if (!content) return null;
+
+  return (
+    <article className="space-y-8 text-base leading-8 text-navy-800">
+      {content.map((section) => (
+        <section key={section.title}>
+          <h2 className="text-3xl font-black text-navy-950">{section.title}</h2>
+          <div className="mt-3 space-y-4">
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+          {"bullets" in section && section.bullets ? (
+            <ul className="mt-4 list-disc space-y-2 pl-5">
+              {section.bullets.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : null}
+          {"after" in section && section.after ? (
+            <div className="mt-4 space-y-4">
+              {section.after.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ))}
+    </article>
+  );
+}
+
+function relatedServicesForPost(post: NonNullable<ReturnType<typeof getPost>>) {
+  const text = `${post.title} ${post.category}`.toLowerCase();
+  if (/waterproof|leak|seepage|damp|terrace|basement|podium/i.test(text)) {
+    return services.filter((service) => ["waterproofing-consultancy", "building-repair-rehabilitation", "project-management-consultancy"].includes(service.slug));
+  }
+  if (/pmc|tender|contractor|billing|quality|boq|cost/i.test(text)) {
+    return services.filter((service) => ["project-management-consultancy", "building-repair-rehabilitation", "society-engineering-advisory"].includes(service.slug));
+  }
+  if (/redevelopment|developer|feasibility/i.test(text)) {
+    return services.filter((service) => ["redevelopment-consultancy", "structural-audit", "structural-engineering"].includes(service.slug));
+  }
+  if (/ndt|rebound|upv|core|carbonation|chloride|thermal|crack/i.test(text)) {
+    return services.filter((service) => ["structural-audit", "ndt-testing-coordination", "building-repair-rehabilitation"].includes(service.slug));
+  }
+  return services.filter((service) => ["structural-audit", "building-repair-rehabilitation", "waterproofing-consultancy"].includes(service.slug));
+}
+
+function GenericArticle({ post }: { post: NonNullable<ReturnType<typeof getPost>> }) {
+  const relatedServices = relatedServicesForPost(post);
+  const titleLower = post.title.toLowerCase();
+
+  return (
+    <article className="space-y-8 text-base leading-8 text-navy-800">
+      <section>
+        <h2 className="text-3xl font-black text-navy-950">Quick answer</h2>
+        <p className="mt-3 rounded-lg bg-navy-50 p-5 font-semibold text-navy-900">
+          {post.title} should be handled through documented inspection, engineering interpretation and a clear action plan before a housing society approves contractor quotations or major repair spending.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-3xl font-black text-navy-950">Why this matters for housing societies</h2>
+        <p className="mt-3">
+          In Mumbai, Thane, Navi Mumbai and nearby MMR locations, buildings face monsoon exposure, coastal corrosion, ageing RCC members, terrace leakage, facade distress and repeated patch repairs. A society committee needs a technical process that explains the cause, priority, cost implication and quality checks in language members can understand.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-3xl font-black text-navy-950">Recommended committee approach</h2>
+        <ol className="mt-4 list-decimal space-y-3 pl-5">
+          <li>Collect previous repair records, leakage complaints, photographs, audit reports and available drawings.</li>
+          <li>Arrange an independent consultant inspection before finalizing contractor scope.</li>
+          <li>Map visible symptoms such as cracks, dampness, corrosion stains, hollow plaster, spalling or facade distress.</li>
+          <li>Use NDT, moisture checks or thermal imaging only when the result will influence the engineering decision.</li>
+          <li>Prepare a written scope, tender or quality-control checklist before execution starts.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 className="text-3xl font-black text-navy-950">Technical points to check</h2>
+        <p className="mt-3">
+          For {titleLower}, the society should look beyond surface symptoms. The consultant should identify whether the issue is related to leakage, corrosion, concrete quality, movement, poor previous repairs, loading changes, waterproofing failure, drainage defects or execution workmanship. The recommendation should explain why a particular repair or investigation is required.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-3xl font-black text-navy-950">Common mistakes to avoid</h2>
+        <ul className="mt-4 list-disc space-y-2 pl-5">
+          <li>Comparing quotations without a common BOQ or technical scope.</li>
+          <li>Starting breaking or repair work before diagnosing the source of distress.</li>
+          <li>Accepting generic waterproofing or repair systems without site-specific reasoning.</li>
+          <li>Skipping stage-wise photographs, measurements and quality records.</li>
+          <li>Relying only on the lowest quote for safety-critical building work.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="text-3xl font-black text-navy-950">Related Atlas Consultant services</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {relatedServices.map((service) => (
+            <Link key={service.slug} href={`/services/${service.slug}`} className="rounded-lg border border-navy-100 p-4 font-bold text-navy-950 transition hover:border-gold-500">
+              {service.title}
+            </Link>
+          ))}
+        </div>
+      </section>
+    </article>
+  );
 }
 
 export default async function BlogDetailPage({ params }: Props) {
@@ -37,33 +172,48 @@ export default async function BlogDetailPage({ params }: Props) {
   const post = getPost(slug);
   if (!post) notFound();
   const postFaqs = faqs.slice(0, 4);
+  const description = getPostDescription(post);
 
   return (
     <main>
       <FaqSchema faqs={postFaqs} />
-      <section className="blueprint bg-navy-950 py-20 text-white">
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: "/" },
+          { name: "Blog", url: "/blog" },
+          { name: post.title, url: `/blog/${post.slug}` }
+        ]}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: post.title,
+          description,
+          url: absoluteUrl(`/blog/${post.slug}`),
+          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
+          author: { "@id": absoluteUrl("/#organization") },
+          publisher: { "@id": absoluteUrl("/#organization") },
+          image: absoluteUrl("/best-structural-audit-consultants-mumbai.png"),
+          articleSection: post.category,
+          inLanguage: "en-IN"
+        }}
+      />
+      <section className="blueprint bg-brand-primary py-20 text-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-black uppercase tracking-[0.18em] text-gold-300">{post.category}</p>
           <h1 className="mt-3 text-4xl font-black md:text-6xl">{post.title}</h1>
-          <p className="mt-5 text-lg text-white/72">{post.readingTime} • For cooperative housing societies in Mumbai Metropolitan Region</p>
+          <p className="mt-5 text-lg text-white/72">{post.readingTime} - For cooperative housing societies in Mumbai Metropolitan Region</p>
         </div>
       </section>
       <section className="section bg-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_0.42fr] lg:px-8">
           {post.slug === licenseGuideSlug ? (
             <LicenseGuideArticle />
+          ) : "content" in post ? (
+            <ProvidedArticle post={post} />
           ) : (
-            <article className="space-y-6 text-base leading-8 text-navy-800">
-              {Array.from({ length: 14 }, (_, index) => (
-                <p key={index}>
-                  {post.title} is an important decision area for housing societies because it affects safety, repair budgets, member confidence and contractor accountability. A committee should begin with documented observations, a qualified consultant inspection and a clear technical scope before moving into quotations or work orders. In Mumbai, Thane and Navi Mumbai, buildings face monsoon exposure, coastal corrosion, ageing RCC members, terrace leakage, facade distress and repeated patch repairs, so a structured engineering approach is essential.
-                </p>
-              ))}
-              <h2 className="text-3xl font-black text-navy-950">Recommended committee action plan</h2>
-              <p>
-                The society should collect previous repair records, leakage complaints, photographs, municipal notices, structural drawings if available and member feedback. Atlas Consultant can then review the building condition, map distress, recommend testing where required, prepare a practical repair or audit strategy and support tendering, contractor selection and PMC controls.
-              </p>
-            </article>
+            <GenericArticle post={post} />
           )}
           <aside>
             <LeadForm title="Ask Atlas Consultant" />
@@ -158,7 +308,7 @@ function LicenseGuideArticle() {
         <h2 className="text-3xl font-black text-navy-950">BPMS vs BMC registration</h2>
         <div className="mt-5 overflow-hidden rounded-lg border border-navy-100">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-navy-950 text-white">
+            <thead className="bg-brand-primary text-white">
               <tr>
                 <th className="p-4 font-black">Maharashtra State BPMS</th>
                 <th className="p-4 font-black">BMC or MCGM</th>

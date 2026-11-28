@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: var(--foreground);
+}
+
+::selection {
+  background: #dbeafe;
+  color: #1e293b;
+}
+
+.blueprint {
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.glass {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 0 18px 45px rgba(30, 58, 138, 0.08);
+}
+
+.section {
+  padding: 5rem 0;
+}
+
+.hero-bg-slide {
+  opacity: 0;
+  transform: scale(1);
+  will-change: opacity, transform;
+  animation: hero-crossfade 4.5s ease-in-out infinite;
+  backface-visibility: hidden;
+}
+
+.hero-bg-slide-1 {
+  animation-delay: 0s;
+}
+
+.hero-bg-slide-2 {
+  animation-delay: 1.5s;
+}
+
+.hero-bg-slide-3 {
+  animation-delay: 3s;
+}
+
+@keyframes hero-crossfade {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  6.666% {
+    opacity: 1;
+  }
+
+  33.333% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+
+  44.444%,
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg-slide {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  .hero-bg-slide-1 {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 3.5rem 0;
+  }
+}

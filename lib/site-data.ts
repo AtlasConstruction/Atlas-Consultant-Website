@@ -20,7 +20,7 @@ export const company = {
   phone: "+91 99300 81641",
   alternatePhone: "+91 90291 83103",
   whatsapp: "919930081641",
-  email: "atlasconstruction406@gmail.com",
+  email: "atlasconsultant.pmc@outlook.com",
   address: "Shop No. 103, Neelam Ruby CHS Ltd., Queens Park, Mira Road (E), Thane - 401 107",
   municipalities: ["BMC", "MBMC", "VVMC", "TMC", "NMMC", "KDMC", "PMC"],
   profilePdf: "/downloads/atlas-profile.pdf",
@@ -332,6 +332,7 @@ export const locations = [
 
 export const landingPages = [
   ["structural-audit-mumbai", "Structural Audit Consultant Mumbai", "Mumbai", "structural-audit"],
+  ["project-management-consultant-mumbai", "Project Management Consultant Mumbai", "Mumbai", "project-management-consultancy"],
   ["structural-audit-thane", "Structural Audit Consultant Thane", "Thane", "structural-audit"],
   ["structural-audit-navi-mumbai", "Structural Audit Consultant Navi Mumbai", "Navi Mumbai", "structural-audit"],
   ["structural-audit-mira-road", "Structural Audit Consultant Mira Road", "Mira Road", "structural-audit"],
@@ -341,7 +342,6 @@ export const landingPages = [
   ["waterproofing-mumbai", "Waterproofing Consultant Mumbai", "Mumbai", "waterproofing-consultancy"],
   ["waterproofing-thane", "Waterproofing Consultant Thane", "Thane", "waterproofing-consultancy"],
   ["waterproofing-navi-mumbai", "Waterproofing Consultant Navi Mumbai", "Navi Mumbai", "waterproofing-consultancy"],
-  ["pmc-consultant-mumbai", "PMC Consultant Mumbai", "Mumbai", "project-management-consultancy"],
   ["pmc-consultant-thane", "PMC Consultant Thane", "Thane", "project-management-consultancy"],
   ["pmc-consultant-navi-mumbai", "PMC Consultant Navi Mumbai", "Navi Mumbai", "project-management-consultancy"],
   ["redevelopment-consultant-mumbai", "Redevelopment Consultant Mumbai", "Mumbai", "redevelopment-consultancy"],
@@ -484,6 +484,190 @@ const generatedBlogTopics = [
 }));
 
 export const blogTopics = [
+  {
+    slug: "why-repaired-plaster-patches-remain-visible-after-painting",
+    title: "Why Do Repaired Plaster Patches Remain Visible After Painting?",
+    category: "Building Repairs",
+    readingTime: "9 min read",
+    metaDescription:
+      "Understand why repaired external plaster patches can remain visible after painting, especially when older coarse-sand plaster is repaired with modern ready mix plaster systems.",
+    content: [
+      {
+        title: "Understanding the challenge of matching old and new external plaster",
+        paragraphs: [
+          "One of the most overlooked yet technically challenging aspects of building repair and rehabilitation is achieving a seamless match between newly repaired plaster and the existing facade.",
+          "Building owners often expect that once damaged plaster is repaired and the entire building is repainted, all repair patches will disappear. However, in practice, this is not always possible.",
+          "Even after using premium-quality ready mix plaster, high-performance primers and premium exterior paints, repaired areas may still remain visible under daylight. This is not necessarily due to poor workmanship or inferior materials. It is often a result of the fundamental difference between traditional plastering methods and modern ready mix plaster systems.",
+          "Understanding this difference is essential for architects, consultants, housing societies, contractors and property owners undertaking building rehabilitation projects."
+        ]
+      },
+      {
+        title: "Traditional external plaster used in older buildings",
+        paragraphs: [
+          "A large percentage of residential and commercial buildings constructed approximately 20 to 40 years ago were plastered using conventional site-mixed cement mortar prepared with locally available coarse river sand, commonly known as Gudguddi sand.",
+          "Unlike modern manufactured plaster materials, the grading of sand used during that period was comparatively coarse and irregular. The result was a naturally rough external plaster finish created by exposed mineral particles.",
+          "This finish became a characteristic feature of many buildings constructed during that era. After years of weathering, repainting and environmental exposure, this coarse surface became even more pronounced."
+        ]
+      },
+      {
+        title: "Modern ready mix plaster",
+        paragraphs: [
+          "Today's repair industry increasingly relies on factory-manufactured ready mix plaster because of its engineering and quality-control advantages."
+        ],
+        bullets: [
+          "Consistent quality",
+          "Controlled grading of aggregates",
+          "Improved workability",
+          "Better quality control",
+          "Reduced material wastage",
+          "Faster application",
+          "Uniform performance",
+          "Reduced dependence on site mixing"
+        ],
+        after: [
+          "Ready mix plaster is an excellent engineering solution for repair works and has become the preferred choice for professional rehabilitation projects.",
+          "However, the finer aggregate grading that gives ready mix plaster its consistency also creates a smoother finished surface compared to traditional coarse-sand plaster."
+        ]
+      },
+      {
+        title: "Why repaired areas become visible",
+        paragraphs: [
+          "When damaged plaster is removed and replaced using ready mix plaster, two different surface finishes exist side by side.",
+          "The original plaster may contain exposed coarse mineral particles, while the repaired plaster has a comparatively smoother finish. Even after primer and paint are applied uniformly across the facade, the repaired patches may remain distinguishable because paint follows the profile of the underlying substrate.",
+          "Paint changes colour and provides protection. It does not recreate the original surface profile. Under natural daylight, side lighting or after rainfall, these differences may become even more noticeable."
+        ]
+      },
+      {
+        title: "Why sponge finishing does not solve the problem",
+        paragraphs: [
+          "A common misconception is that sponge finishing will recreate the appearance of old plaster. In reality, sponge finishing only modifies the surface of the mortar.",
+          "It cannot create coarse mineral particles where they do not exist. Since ready mix plaster contains finer aggregates, sponge finishing simply exposes the fine aggregate already present within the plaster.",
+          "The result remains different from older plaster prepared using coarse river sand."
+        ]
+      },
+      {
+        title: "Why adding more plaster is not the answer",
+        paragraphs: [
+          "Another commonly suggested solution is applying an additional decorative or coarse plaster layer over repaired areas. Although this may improve appearance, it introduces several practical issues."
+        ],
+        bullets: [
+          "It can create uneven wall surfaces.",
+          "It can affect the finished alignment.",
+          "It can produce visible undulations after painting.",
+          "It increases material consumption.",
+          "It requires additional labour.",
+          "It complicates junctions between repaired and existing areas."
+        ],
+        after: [
+          "In facade rehabilitation, maintaining the original wall plane is extremely important. Therefore, increasing plaster thickness is generally not considered an ideal solution."
+        ]
+      },
+      {
+        title: "The engineering challenge",
+        paragraphs: [
+          "The real challenge is not repairing the plaster. Modern repair materials already provide excellent structural performance.",
+          "The challenge is reproducing the visual characteristics of the surrounding plaster without affecting the wall alignment."
+        ],
+        bullets: [
+          "Match the existing plaster appearance.",
+          "Maintain the original wall plane.",
+          "Add virtually no additional thickness.",
+          "Remain compatible with exterior primer and paint.",
+          "Withstand long-term exposure to sunlight, rain, humidity and temperature variations.",
+          "Deliver consistent and repeatable results."
+        ]
+      },
+      {
+        title: "Current industry practices",
+        paragraphs: [
+          "Most standard repair specifications focus on structural integrity, durability, waterproofing and paint performance.",
+          "Very few specifications address the issue of matching the appearance of traditional coarse-sand plaster after repairs. As a result, many completed repair projects remain technically successful but visually inconsistent.",
+          "This issue is frequently observed in housing societies, commercial buildings, educational institutions, hospitals and public buildings where only localized plaster repairs have been carried out."
+        ]
+      },
+      {
+        title: "Research and development",
+        paragraphs: [
+          "At Atlas Consultant, we believe that successful rehabilitation should combine structural performance with architectural consistency.",
+          "For this reason, we continuously evaluate repair methodologies that may improve the visual integration of repaired plaster with existing building facades."
+        ],
+        bullets: [
+          "Compatibility between old and new plaster",
+          "Surface appearance after painting",
+          "Adhesion of repair systems",
+          "Performance of acrylic bonding polymers",
+          "Long-term durability under exterior exposure",
+          "Paint compatibility",
+          "Ease of application on occupied buildings"
+        ],
+        after: [
+          "Every proposed methodology is technically reviewed before being considered for practical implementation."
+        ]
+      },
+      {
+        title: "Importance of manufacturer validation",
+        paragraphs: [
+          "Building repair products are designed for specific engineering applications. Although innovative repair concepts may appear technically feasible, they should always be evaluated in consultation with product manufacturers.",
+          "Manufacturer recommendations, laboratory testing and site mock-ups play an important role in verifying performance."
+        ],
+        bullets: [
+          "Adhesion performance",
+          "Long-term durability",
+          "Weather resistance",
+          "Paint compatibility",
+          "Practical application methods"
+        ],
+        after: [
+          "This ensures that repair methodologies remain technically reliable and suitable for long-term service."
+        ]
+      },
+      {
+        title: "Quality through mock-up panels",
+        paragraphs: [
+          "Before implementing any specialized repair methodology on a live project, preparing a representative sample panel is considered good engineering practice."
+        ],
+        bullets: [
+          "Visual appearance",
+          "Uniformity",
+          "Compatibility with existing plaster",
+          "Primer adhesion",
+          "Paint adhesion",
+          "Surface consistency",
+          "Client expectations before large-scale execution"
+        ],
+        after: [
+          "The approved sample panel then serves as the quality benchmark for the project."
+        ]
+      },
+      {
+        title: "Atlas Consultant's philosophy",
+        paragraphs: [
+          "At Atlas Consultant, we believe that building rehabilitation should deliver more than structural safety. A successful repair project should preserve the architectural character of the building while providing durable, technically sound repairs."
+        ],
+        bullets: [
+          "Structural engineering",
+          "Material science",
+          "Practical site experience",
+          "Technical evaluation",
+          "Manufacturer consultation",
+          "Performance-based specifications",
+          "Continuous research and development"
+        ],
+        after: [
+          "By combining these disciplines, we strive to develop repair methodologies that improve both the durability and the finished appearance of repaired buildings."
+        ]
+      },
+      {
+        title: "Conclusion",
+        paragraphs: [
+          "Matching new plaster with decades-old traditional plaster remains one of the most challenging aspects of facade rehabilitation.",
+          "Modern ready mix plasters provide outstanding engineering performance, but differences in aggregate grading can make repaired areas visible even after premium painting systems are applied.",
+          "Through continuous technical evaluation, manufacturer collaboration and field validation, Atlas Consultant is committed to developing practical, durable and scientifically supported repair methodologies that improve the quality, consistency and appearance of building rehabilitation projects.",
+          "As building repair technology continues to evolve, our objective remains the same: to provide repair solutions that are structurally reliable, aesthetically consistent and engineered for long-term performance."
+        ]
+      }
+    ]
+  },
   {
     slug: "maharashtra-bpms-bmc-structural-engineer-license",
     title: "How to Obtain a Maharashtra State Structural Engineer License and BMC Structural Engineer License",

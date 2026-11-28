@@ -16,7 +16,7 @@ export default function WhyStructuralAuditPage() {
   ];
   return (
     <main>
-      <section className="blueprint bg-navy-950 py-20 text-white">
+      <section className="blueprint bg-brand-primary py-20 text-white">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-black uppercase tracking-[0.18em] text-gold-300">Structural health</p>
           <h1 className="mt-3 text-4xl font-black md:text-6xl">Why structural audits matter for housing societies</h1>

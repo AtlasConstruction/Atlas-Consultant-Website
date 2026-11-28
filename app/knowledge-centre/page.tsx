@@ -7,12 +7,24 @@ import { categorySlug } from "@/lib/knowledge-utils";
 export const metadata = {
   title: "Engineering Knowledge Centre",
   description:
-    "Atlas Consultant knowledge centre for structural audit, RCC repair, NDT testing, BOQ, rate analysis, waterproofing, seismic design and building rehabilitation."
+    "Atlas Consultant knowledge centre for structural audit, RCC repair, NDT testing, waterproofing, seismic design and building rehabilitation.",
+  alternates: { canonical: "/knowledge-centre" },
+  openGraph: {
+    title: "Atlas Building Repair Engineering Knowledge Centre",
+    description: "Technical knowledge centre for structural audit, RCC repair, NDT testing, waterproofing and building rehabilitation.",
+    url: "/knowledge-centre",
+    type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Atlas Engineering Knowledge Centre",
+    description: "Technical references for structural audit, RCC repair, NDT, waterproofing and building rehabilitation."
+  }
 };
 
 export default function KnowledgeCentrePage() {
   const visibleCategories = knowledgeCategories;
-  const visibleTopics = knowledgeTopics;
+  const visibleTopics = knowledgeTopics.filter((topic) => topic.category !== "BOQ & Rate Analysis");
   const featured = visibleTopics.slice(0, 12);
   const counts = visibleCategories.map((category) => ({
     category,
@@ -31,7 +43,7 @@ export default function KnowledgeCentrePage() {
               Atlas Building Repair Engineering Knowledge Centre
             </h1>
             <p className="mt-5 text-lg leading-8 text-navy-700">
-              A structured reference platform built from Atlas Consultant&apos;s engineering notes on structural audit, RCC repair, NDT, waterproofing, BOQ, rate analysis, BMC compliance, seismic design and project management.
+              A structured reference platform built from Atlas Consultant&apos;s engineering notes on structural audit, RCC repair, NDT, waterproofing, BMC compliance, seismic design and project management.
             </p>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">

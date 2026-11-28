@@ -12,26 +12,56 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://atlasconsultant.in"),
+  metadataBase: new URL("https://www.atlasconsultant.in"),
   title: {
-    default: "Atlas Consultant | Structural Audit & Building Repair Consultants Mumbai",
+    default: "Structural Auditor, Building Repair & PMC Consultant Mumbai | Atlas Consultant",
     template: "%s | Atlas Consultant"
   },
   description:
     "Atlas Consultant is a specialist structural audit, building repair, waterproofing, redevelopment and PMC consultancy for housing societies across Mumbai Metropolitan Region.",
+  applicationName: "Atlas Consultant",
+  authors: [{ name: "Atlas Consultant" }],
+  creator: "Atlas Consultant",
+  publisher: "Atlas Consultant",
+  category: "Structural Engineering Consultancy",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  },
   openGraph: {
-    title: "Atlas Consultant - Mumbai's Trusted Structural Audit & Building Repair Consultants",
+    title: "Structural Auditor, Building Repair & PMC Consultant Mumbai | Atlas Consultant",
     description:
-      "Housing society specialists for structural audits, repair PMC, waterproofing, redevelopment and structural engineering across Mumbai, Thane and Navi Mumbai.",
-    url: "https://atlasconsultant.in",
+      "Independent structural audit, building repair and project management consultancy for housing societies across Mumbai and MMR.",
+    url: "https://www.atlasconsultant.in",
     siteName: "Atlas Consultant",
     locale: "en_IN",
-    type: "website"
+    type: "website",
+    images: [
+      {
+        url: "/atlas-logo-full.png",
+        width: 2048,
+        height: 721,
+        alt: "Atlas Consultant"
+      }
+    ]
   },
   twitter: {
     card: "summary_large_image",
     title: "Atlas Consultant",
-    description: "Structural audit and society building repair consultants across MMR."
+    description: "Structural audit and society building repair consultants across MMR.",
+    images: ["/atlas-logo-full.png"]
+  },
+  formatDetection: {
+    telephone: true,
+    email: true,
+    address: false
   },
   icons: {
     icon: "/icon.png",

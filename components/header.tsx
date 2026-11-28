@@ -12,7 +12,7 @@ export function Header() {
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/atlas-logo.png"
-            alt={`${company.name} - ${company.tagline}`}
+            alt=""
             width={64}
             height={64}
             priority

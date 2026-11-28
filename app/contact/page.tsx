@@ -5,7 +5,19 @@ const contactEmail = "atlasconsultant.pmc@outlook.com";
 
 export const metadata = {
   title: "Contact Atlas Consultant",
-  description: "Request structural audit, building repair, waterproofing, PMC or redevelopment consultation for housing societies in Mumbai Metropolitan Region."
+  description: "Request structural audit, building repair, waterproofing, PMC or redevelopment consultation for housing societies in Mumbai Metropolitan Region.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact Atlas Consultant",
+    description: "Request structural audit, repair, waterproofing, PMC or redevelopment consultation for housing societies across MMR.",
+    url: "/contact",
+    type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Atlas Consultant",
+    description: "Request engineering consultancy for housing societies across MMR."
+  }
 };
 
 export default function ContactPage() {

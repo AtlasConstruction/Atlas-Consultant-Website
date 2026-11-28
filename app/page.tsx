@@ -17,8 +17,8 @@ export default function Home() {
             <p className="inline-flex rounded-full border border-navy-100 bg-navy-50 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-navy-800">
               Housing society consultants across MMR
             </p>
-            <h1 className="mt-6 text-4xl font-black leading-tight text-navy-950 md:text-6xl">
-              Mumbai&apos;s Trusted Structural Audit & Building Repair Consultants for Housing Societies
+            <h1 className="mt-6 text-4xl font-black leading-tight text-navy-950 md:text-5xl">
+              Structural Audit, Building Repair &amp; PMC Consultants in Mumbai
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-navy-700">
               Serving Housing Societies Across Mumbai, Thane, Navi Mumbai, Mira Bhayandar, Vasai-Virar and the entire Mumbai Metropolitan Region.
@@ -49,7 +49,6 @@ export default function Home() {
                   src="/hero-slideshow/2.During_Repair.webp"
                   alt=""
                   fill
-                  priority
                   sizes="(min-width: 1024px) 45vw, 100vw"
                   className="hero-bg-slide hero-bg-slide-2 object-cover"
                 />
@@ -57,13 +56,12 @@ export default function Home() {
                   src="/hero-slideshow/3.After_Repair.webp"
                   alt=""
                   fill
-                  priority
                   sizes="(min-width: 1024px) 45vw, 100vw"
                   className="hero-bg-slide hero-bg-slide-3 object-cover"
                 />
               </div>
               <div className="absolute bottom-4 left-4 right-4 rounded-lg border border-white/30 bg-white/88 p-3 shadow-premium backdrop-blur">
-                <div className="rounded-md bg-[#8B6B00] px-4 py-3 text-white shadow-[0_14px_32px_rgba(7,28,51,0.28)]">
+                <div className="rounded-md bg-brand-primary px-4 py-3 text-white shadow-[0_14px_32px_rgba(30,58,138,0.28)]">
                   <p className="text-xs font-black uppercase tracking-[0.22em] text-white sm:text-sm">
                     Municipal experience
                   </p>
@@ -166,7 +164,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-navy-950 py-12 text-white">
+      <section className="bg-brand-primary py-12 text-white">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <h2 className="text-3xl font-black">Need a structural audit, repair estimate or leakage diagnosis?</h2>

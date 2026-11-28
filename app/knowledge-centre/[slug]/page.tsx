@@ -12,13 +12,21 @@ type Props = {
 };
 
 export function generateStaticParams() {
-  return knowledgeTopics.map((topic) => ({ slug: topic.slug }));
+  return knowledgeTopics.filter((topic) => topic.category !== "BOQ & Rate Analysis").map((topic) => ({ slug: topic.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const topic = getKnowledgeTopic(slug);
   if (!topic) return {};
+  if (topic.category === "BOQ & Rate Analysis") {
+    return {
+      robots: {
+        index: false,
+        follow: false
+      }
+    };
+  }
   return {
     title: `${topic.title} | Engineering Knowledge Centre`,
     description: topic.quickAnswer,
@@ -50,6 +58,7 @@ export default async function KnowledgeTopicPage({ params }: Props) {
   const { slug } = await params;
   const topic = getKnowledgeTopic(slug);
   if (!topic) notFound();
+  if (topic.category === "BOQ & Rate Analysis") notFound();
   const related = getRelatedTopics(topic);
   const isCrackTopic = /crack|spalling|corrosion|repair/i.test(topic.title + topic.source);
   const isCodeTopic = /code|is 456|is 875|is 1893|is 13920|bmc|stability/i.test(topic.title + topic.source);
@@ -138,7 +147,7 @@ export default async function KnowledgeTopicPage({ params }: Props) {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="bg-navy-950 text-white">
+                    <tr className="bg-brand-primary text-white">
                       <th className="p-3">Type</th>
                       <th className="p-3">Typical use</th>
                       <th className="p-3">Engineering caution</th>

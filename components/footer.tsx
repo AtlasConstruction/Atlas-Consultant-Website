@@ -3,7 +3,7 @@ import { company, landingPages, services } from "@/lib/site-data";
 
 export function Footer() {
   return (
-    <footer className="bg-navy-950 text-white">
+    <footer className="bg-brand-primary text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr] lg:px-8">
         <div>
           <p className="text-2xl font-black">{company.name}</p>
@@ -34,7 +34,11 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 px-4 py-5 text-center text-xs text-white/54">
-        © {new Date().getFullYear()} {company.name}. Built for society enquiries across MMR.
+        <span>© {new Date().getFullYear()} {company.name}. Built for society enquiries across MMR.</span>
+        <span className="mx-2">|</span>
+        <Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+        <span className="mx-2">|</span>
+        <Link href="/terms" className="hover:text-white">Terms</Link>
       </div>
     </footer>
   );

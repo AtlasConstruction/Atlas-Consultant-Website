@@ -4,8 +4,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/"
+      allow: "/",
+      disallow: ["/thank-you"]
     },
-    sitemap: "https://atlasconsultant.in/sitemap.xml"
+    sitemap: "https://www.atlasconsultant.in/sitemap.xml"
   };
 }

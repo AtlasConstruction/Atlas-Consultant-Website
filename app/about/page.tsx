@@ -16,7 +16,20 @@ import { company } from "@/lib/site-data";
 export const metadata = {
   title: "Atlas Consultant | Building Repair Consultant & Structural Engineering Experts",
   description:
-    "Atlas Consultant is a leading Building Repair Consultant providing structural audits, building repair consultancy, rehabilitation, waterproofing diagnosis, structural engineering, and Project Management Consultancy (PMC) for housing societies and commercial buildings across Mumbai and the MMR."
+    "Atlas Consultant is a leading Building Repair Consultant providing structural audits, building repair consultancy, rehabilitation, waterproofing diagnosis, structural engineering, and Project Management Consultancy (PMC) for housing societies and commercial buildings across Mumbai and the MMR.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "Atlas Consultant | Building Repair Consultant & Structural Engineering Experts",
+    description:
+      "Independent structural engineering, building repair, waterproofing and PMC consultancy for housing societies and commercial buildings across Mumbai MMR.",
+    url: "/about",
+    type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Atlas Consultant",
+    description: "Independent structural engineering and building repair consultancy across Mumbai MMR."
+  }
 };
 
 const services = [
@@ -50,7 +63,7 @@ export default function AboutPage() {
     "@type": ["Organization", "ProfessionalService", "LocalBusiness"],
     name: company.name,
     slogan: company.tagline,
-    url: "https://atlasconsultant.in/about",
+    url: "https://www.atlasconsultant.in/about",
     telephone: company.phone,
     email: "atlasconsultant.pmc@outlook.com",
     address: {
@@ -152,7 +165,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="section bg-navy-950 text-white" aria-labelledby="experience">
+        <section className="section bg-brand-primary text-white" aria-labelledby="experience">
           <div className="mx-auto max-w-[920px] px-4 sm:px-6 lg:px-8">
             <p className="text-sm font-black uppercase tracking-[0.18em] text-gold-300">Experience</p>
             <h2 id="experience" className="mt-3 text-3xl font-black md:text-4xl">
