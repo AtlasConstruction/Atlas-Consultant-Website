@@ -109,7 +109,16 @@ export function addSecurityEvent(store: Store, event: Omit<SecurityEvent, "id" |
 export function isPurchasesSuspended(store: Store) { return Boolean(store.securityControls?.purchasesSuspended); }
 export function isDownloadsSuspended(store: Store) { return Boolean(store.securityControls?.downloadsSuspended); }
 export async function requireAdmin(request: Request) {
-  const origin = request.headers.get("origin"); if (request.method !== "GET" && origin && origin !== new URL(request.url).origin) return false;
+  if (request.method !== "GET") {
+    const expectedOrigin = new URL(request.url).origin;
+    const origin = request.headers.get("origin");
+    const referer = request.headers.get("referer");
+    let sameOrigin = origin === expectedOrigin;
+    if (!origin && referer) {
+      try { sameOrigin = new URL(referer).origin === expectedOrigin; } catch { sameOrigin = false; }
+    }
+    if (!sameOrigin) return false;
+  }
   const token = requestCookie(request, "atlas_admin_session");
   if (!token) return false;
   const claims = verifyAdminSessionToken(token); const now = Date.now(); if (!claims || claims.expiresAt <= now) return false;
