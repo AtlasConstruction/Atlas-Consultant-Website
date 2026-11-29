@@ -13,7 +13,7 @@ function formatIst(timestamp: string) {
 }
 
 /** Edits the loaded document in place so every original page and its sequence are retained. */
-export async function personalizePdf(source: Buffer, companyName: string, timestamp: string) {
+export async function personalizePdf(source: Buffer, companyName: string, timestamp: string, context?: { societyName: string; tenderReference: string }) {
   const pdf = await PDFDocument.load(source, { ignoreEncryption: false });
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -27,9 +27,14 @@ export async function personalizePdf(source: Buffer, companyName: string, timest
     const headerSize = Math.min(13, Math.max(9, width / 48));
     const headerWidth = bold.widthOfTextAtSize(header, headerSize);
     page.drawText(header, { x: Math.max(12, (width - headerWidth) / 2), y: Math.max(12, height - 18), size: headerSize, font: bold, color: rgb(0.12, 0.16, 0.22) });
-    const sourceLabel = "Downloaded from atlasconsultant.in";
+    const sourceLabel = context ? `Society: ${context.societyName.slice(0, 90)}` : "Downloaded from atlasconsultant.in";
     const sourceWidth = regular.widthOfTextAtSize(sourceLabel, 7.5);
     page.drawText(sourceLabel, { x: Math.max(12, (width - sourceWidth) / 2), y: Math.max(5, height - 29), size: 7.5, font: regular, color: rgb(0.3, 0.34, 0.4) });
+    if (context) {
+      const referenceLabel = `Tender Reference: ${context.tenderReference.slice(0, 70)}`;
+      const referenceWidth = regular.widthOfTextAtSize(referenceLabel, 7.5);
+      page.drawText(referenceLabel, { x: Math.max(12, (width - referenceWidth) / 2), y: Math.max(5, height - 39), size: 7.5, font: regular, color: rgb(0.3, 0.34, 0.4) });
+    }
     page.drawLine({ start: { x: 12, y: Math.max(2, height - 35) }, end: { x: width - 12, y: Math.max(2, height - 35) }, thickness: 0.7, color: rgb(0.35, 0.38, 0.42) });
     const size = watermarkSize(cleanName, width, height);
     const watermarkWidth = bold.widthOfTextAtSize(cleanName, size);

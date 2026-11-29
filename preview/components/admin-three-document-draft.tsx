@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarDays, CheckCircle2, Eye, FileText, Trash2, UploadCloud } from "lucide-react";
 import { Button } from "@/components/button";
+import { AdminToast } from "@/components/admin-toast";
 
 const input = "mt-2 h-12 w-full rounded-md border border-navy-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/10";
 type Kind = "technical" | "commercial" | "undertaking";
@@ -35,6 +36,8 @@ export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
   const [errors, setErrors] = useState<Record<Kind, string>>({ technical: "", commercial: "", undertaking: "" });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"success" | "error">("error");
+  const notify = (text: string, tone: "success" | "error" = "error") => { setMessageTone(tone); setMessage(text); };
 
   function upload(kind: Kind, file?: File) {
     if (!file) return;
@@ -56,7 +59,7 @@ export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
         setPaths((value) => ({ ...value, [kind]: result.storedPath }));
         setMeta((value) => ({ ...value, [kind]: { filename: result.filename, size: result.size, pageCount: result.pageCount, uploadedAt: result.uploadedAt } }));
         setProgress((value) => ({ ...value, [kind]: 100 }));
-        setMessage(`${labels[kind]} uploaded successfully.`);
+        notify(`${labels[kind]} uploaded successfully.`, "success");
       } else {
         setErrors((value) => ({ ...value, [kind]: result.error || "Upload failed. Please retry." }));
       }
@@ -74,13 +77,13 @@ export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
     setFiles((value) => ({ ...value, [kind]: undefined }));
     setPaths((value) => ({ ...value, [kind]: undefined }));
     setMeta((value) => ({ ...value, [kind]: undefined }));
-    setMessage(`${labels[kind]} removed from this draft.`);
+    notify(`${labels[kind]} removed from this draft.`, "success");
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (Object.values(busy).some(Boolean)) {
-      setMessage("Please wait until all PDF uploads finish.");
+      notify("Please wait until all PDF uploads finish.");
       return;
     }
     setSaving(true);
@@ -96,7 +99,7 @@ export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
     const response = await fetch("/api/admin/tenders", { method: "POST", body: form });
     const result = await response.json().catch(() => ({}));
     setSaving(false);
-    setMessage(response.ok ? "Tender draft saved successfully." : result.error || "Unable to save draft.");
+    notify(response.ok ? "Tender draft saved successfully." : result.error || "Unable to save draft.", response.ok ? "success" : "error");
     if (response.ok) onSaved();
   }
 
@@ -150,7 +153,7 @@ export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
           <p className="text-sm leading-6 text-navy-600">All three PDF documents are required before publication. Incomplete drafts can be saved.</p>
           <Button type="submit" disabled={saving || Object.values(busy).some(Boolean)} className="w-full shrink-0 sm:w-auto">{saving ? "Saving Draft..." : "Save as Draft"}</Button>
         </footer>
-        {message ? <p role="status" className="text-sm font-bold text-navy-700">{message}</p> : null}
+        {message ? <AdminToast message={message} tone={messageTone} onDismiss={() => setMessage("")} /> : null}
       </form>
     </section>
   );

@@ -6,7 +6,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params; const user = await getSessionUser(request); if (!user || ["suspended", "rejected"].includes(user.status)) return NextResponse.json({ error: "Please log in with an active contractor account." }, { status: 401 });
   const body = await request.json().catch(() => ({})); const paymentReference = typeof body.referenceId === "string" ? body.referenceId.trim().slice(0, 100) : "";
   const store = await readStore(); if (isDownloadsSuspended(store)) return NextResponse.json({ error: "Contractor tender downloads are temporarily suspended by the administrator." }, { status: 503 }); const tender = store.tenders.find((item) => item.id === id); let purchase = validManualPurchase(store, user.id, id);
-  if (!tender || !isTenderDownloadable(tender)) return NextResponse.json({ error: "Tender download access has expired or is unavailable." }, { status: 403 });
+  if (!tender || tender.documentMode === "digital-three-document") return NextResponse.json({ error: "Three-document tenders use payment approval and independent document access." }, { status: 410 });
+  if (!isTenderDownloadable(tender)) return NextResponse.json({ error: "Tender download access has expired or is unavailable." }, { status: 403 });
   if (!purchase) {
     if (!paymentReference) return NextResponse.json({ error: "Enter the UTR / UPI reference before requesting download approval." }, { status: 400 });
     const pendingPurchase = store.manualPurchases.find((item) => item.userId === user.id && item.tenderId === id && item.status === "pending");
