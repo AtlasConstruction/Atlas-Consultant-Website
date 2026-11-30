@@ -1,0 +1,4 @@
+{
+  "installCommand": "pnpm --dir preview install --frozen-lockfile",
+  "buildCommand": "pnpm --dir preview build"
+}
