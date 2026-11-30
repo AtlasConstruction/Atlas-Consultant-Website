@@ -94,6 +94,7 @@ export function mergeConcurrentValue(original: unknown, desired: unknown, latest
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const STORE_WRITE_DEADLINE_MS = 10_000;
 const isPreconditionFailure = (error: unknown) => error instanceof BlobPreconditionFailedError || (error instanceof Error && /precondition|etag/i.test(error.message));
 function assertUnique(values: string[], label: string) {
   const seen = new Set<string>();
@@ -130,12 +131,17 @@ export async function writeStore(store: Store) {
   if (!meta?.etag) throw new Error("Concurrent store write refused because no authoritative ETag was available.");
   let candidate = normalized;
   let etag = meta.etag;
+  const deadline = Date.now() + STORE_WRITE_DEADLINE_MS;
   for (let attempt = 0; attempt < 32; attempt += 1) {
+    if (Date.now() >= deadline) throw new Error("Concurrent store write deadline exceeded.");
     try { await writePrivateBlob("tenders/store.json", JSON.stringify(candidate, null, 2), "application/json", { ifMatch: etag }); return; }
     catch (error) {
       if (!isPreconditionFailure(error) || attempt === 31) throw error;
-      await sleep(Math.min(250, 25 * 2 ** attempt) + Math.floor(Math.random() * 40));
+      const backoff = Math.min(250, 25 * 2 ** attempt) + Math.floor(Math.random() * 40);
+      if (Date.now() + backoff >= deadline) throw new Error("Concurrent store write deadline exceeded.");
+      await sleep(backoff);
       const latest = await readStore() as StoreWithMeta;
+      if (Date.now() >= deadline) throw new Error("Concurrent store write deadline exceeded.");
       candidate = normalizeStore(mergeConcurrentValue(meta.original, normalized, latest, "store") as Store);
       const latestMeta = latest[storeMeta];
       if (!latestMeta?.etag) throw new Error("Concurrent store retry refused because the latest store has no authoritative ETag.");
