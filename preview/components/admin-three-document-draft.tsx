@@ -26,7 +26,7 @@ const localDateTime = (hour: number) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(hour).padStart(2, "0")}:00`;
 };
 
-export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
+export function AdminThreeDocumentDraft({ onSaved, onCancel }: { onSaved: () => void; onCancel?: () => void }) {
   const [draftId] = useState(() => crypto.randomUUID());
   const [files, setFiles] = useState<Record<Kind, File | undefined>>({ technical: undefined, commercial: undefined, undertaking: undefined });
   const [paths, setPaths] = useState<Record<Kind, string | undefined>>({ technical: undefined, commercial: undefined, undertaking: undefined });
@@ -151,7 +151,10 @@ export function AdminThreeDocumentDraft({ onSaved }: { onSaved: () => void }) {
 
         <footer className="flex flex-col gap-4 border-t border-navy-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-6 text-navy-600">All three PDF documents are required before publication. Incomplete drafts can be saved.</p>
-          <Button type="submit" disabled={saving || Object.values(busy).some(Boolean)} className="w-full shrink-0 sm:w-auto">{saving ? "Saving Draft..." : "Save as Draft"}</Button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            {onCancel ? <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>Cancel</Button> : null}
+            <Button type="submit" disabled={saving || Object.values(busy).some(Boolean)} className="w-full shrink-0 sm:w-auto">{saving ? "Saving Draft..." : "Save as Draft"}</Button>
+          </div>
         </footer>
         {message ? <AdminToast message={message} tone={messageTone} onDismiss={() => setMessage("")} /> : null}
       </form>
