@@ -5,11 +5,11 @@ export const isBlobStorageConfigured = Boolean(process.env.BLOB_STORE_ID && (pro
 export async function readPrivateBlob(pathname: string) {
   const result = await get(pathname, { access: "private" });
   if (!result || result.statusCode !== 200) return null;
-  return { stream: result.stream, contentType: result.blob.contentType };
+  return { stream: result.stream, contentType: result.blob.contentType, etag: result.blob.etag };
 }
 
-export async function writePrivateBlob(pathname: string, body: string | Blob | ArrayBuffer | Buffer | ReadableStream<Uint8Array>, contentType: string) {
-  await put(pathname, body, { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType });
+export async function writePrivateBlob(pathname: string, body: string | Blob | ArrayBuffer | Buffer | ReadableStream<Uint8Array>, contentType: string, options: { ifMatch?: string; ifNoneMatch?: string } = {}) {
+  await put(pathname, body, { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType, ...options });
 }
 
 export async function deletePrivateBlob(pathname: string) {

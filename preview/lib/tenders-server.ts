@@ -2,6 +2,7 @@ import { createHmac, createHash, randomBytes, randomInt, randomUUID, scryptSync,
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument } from "pdf-lib";
+import { BlobPreconditionFailedError } from "@vercel/blob";
 import { deletePrivateBlob, isBlobStorageConfigured, readPrivateBlob, writePrivateBlob } from "@/lib/tender-storage";
 
 export type RegistrationStatus = "pending" | "approved" | "rejected" | "suspended";
@@ -27,6 +28,11 @@ export type SecurityControls = { purchasesSuspended: boolean; downloadsSuspended
 export type ViewerSession = { id: string; userId: string; tenderId: string; documentVersion: string; startedAt: string; authorized: boolean; lastPageAt?: string };
 export type Store = { tenders: TenderRecord[]; paymentRequests: PaymentRequest[]; users: ContractorUser[]; downloadHistory: DownloadRecord[]; documentViewHistory: DocumentViewRecord[]; acceptanceRecords: AcceptanceRecord[]; orders: OrderRecord[]; purchases: PurchaseRecord[]; manualPurchases: ManualPurchase[]; downloadRequests: DownloadRequest[]; auditLog: TenderAudit[]; nextDownloadSequence: number; viewerSessions: ViewerSession[]; adminOtpChallenges: AdminOtpChallenge[]; adminActionChallenges: AdminActionChallenge[]; adminSessions: AdminSession[]; securityEvents: SecurityEvent[]; adminFailedAttempts: number; adminLockedUntil?: string; securityControls: SecurityControls };
 
+const storeMeta = Symbol("atlas-store-meta");
+type StoreMeta = { original: Store; etag?: string };
+type StoreWithMeta = Store & { [storeMeta]?: StoreMeta };
+const cloneStore = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
 const root = path.join(process.cwd(), "private", "tenders");
 const storePath = path.join(root, "store.json");
 const emptyStore = (): Store => ({ tenders: [], paymentRequests: [], users: [], downloadHistory: [], documentViewHistory: [], acceptanceRecords: [], orders: [], purchases: [], manualPurchases: [], downloadRequests: [], auditLog: [], nextDownloadSequence: 1, viewerSessions: [], adminOtpChallenges: [], adminActionChallenges: [], adminSessions: [], securityEvents: [], adminFailedAttempts: 0, securityControls: { purchasesSuspended: false, downloadsSuspended: false } });
@@ -42,8 +48,85 @@ function normalizeStore(value: Partial<Store>): Store {
   return store;
 }
 async function ensureStore() { await mkdir(path.join(root, "documents"), { recursive: true }); try { await readFile(storePath, "utf8"); } catch { await writeFile(storePath, JSON.stringify(emptyStore(), null, 2), "utf8"); } }
-export async function readStore(): Promise<Store> { if (isBlobStorageConfigured) { const blob = await readPrivateBlob("tenders/store.json"); return blob ? normalizeStore(JSON.parse(await new Response(blob.stream).text())) : emptyStore(); } await ensureStore(); return normalizeStore(JSON.parse(await readFile(storePath, "utf8"))); }
-export async function writeStore(store: Store) { const normalized = normalizeStore(store); if (isBlobStorageConfigured) { await writePrivateBlob("tenders/store.json", JSON.stringify(normalized, null, 2), "application/json"); return; } await ensureStore(); await writeFile(storePath, JSON.stringify(normalized, null, 2), "utf8"); }
+function mergeConcurrentValue(original: unknown, desired: unknown, latest: unknown, path = "store"): unknown {
+  if (JSON.stringify(desired) === JSON.stringify(original)) return latest;
+  if (JSON.stringify(latest) === JSON.stringify(original)) return desired;
+  if (desired === null || latest === null || typeof desired !== "object" || typeof latest !== "object" || typeof original !== "object") {
+    if (JSON.stringify(desired) === JSON.stringify(latest)) return desired;
+    throw new Error(`Concurrent store conflict at ${path}`);
+  }
+  if (Array.isArray(desired) && Array.isArray(latest) && Array.isArray(original)) {
+    const keyed = [...original, ...desired, ...latest].every((item) => item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string");
+    if (!keyed) {
+      if (JSON.stringify(desired) === JSON.stringify(latest)) return desired;
+      throw new Error(`Concurrent store conflict at ${path}`);
+    }
+    const originalById = new Map(original.map((item) => [(item as { id: string }).id, item]));
+    const desiredById = new Map(desired.map((item) => [(item as { id: string }).id, item]));
+    const latestById = new Map(latest.map((item) => [(item as { id: string }).id, item]));
+    const ids = new Set([...originalById.keys(), ...desiredById.keys(), ...latestById.keys()]);
+    const merged = new Map<string, unknown>();
+    for (const id of ids) {
+      const before = originalById.get(id); const next = desiredById.get(id); const current = latestById.get(id);
+      if (next === undefined) {
+        if (before !== undefined && JSON.stringify(current) !== JSON.stringify(before)) throw new Error(`Concurrent store conflict at ${path}.${id}`);
+        continue;
+      }
+      if (before === undefined) {
+        if (current !== undefined && JSON.stringify(current) !== JSON.stringify(next)) throw new Error(`Concurrent store conflict at ${path}.${id}`);
+        merged.set(id, next);
+      } else if (current === undefined) {
+        if (JSON.stringify(next) !== JSON.stringify(before)) throw new Error(`Concurrent store conflict at ${path}.${id}`);
+      } else {
+        merged.set(id, mergeConcurrentValue(before, next, current, `${path}.${id}`));
+      }
+    }
+    for (const item of latest) if (!merged.has((item as { id: string }).id) && !originalById.has((item as { id: string }).id)) merged.set((item as { id: string }).id, item);
+    return [...merged.values()];
+  }
+  if (Array.isArray(desired) || Array.isArray(latest) || Array.isArray(original)) throw new Error(`Concurrent store conflict at ${path}`);
+  const merged: Record<string, unknown> = { ...(latest as Record<string, unknown>) };
+  const keys = new Set([...Object.keys(original as Record<string, unknown>), ...Object.keys(desired as Record<string, unknown>)])
+  for (const key of keys) merged[key] = mergeConcurrentValue((original as Record<string, unknown>)[key], (desired as Record<string, unknown>)[key], (latest as Record<string, unknown>)[key], `${path}.${key}`);
+  return merged;
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const isPreconditionFailure = (error: unknown) => error instanceof BlobPreconditionFailedError || (error instanceof Error && /precondition|etag/i.test(error.message));
+
+export async function readStore(): Promise<Store> {
+  if (isBlobStorageConfigured) {
+    const blob = await readPrivateBlob("tenders/store.json");
+    const store = blob ? normalizeStore(JSON.parse(await new Response(blob.stream).text())) : emptyStore();
+    Object.defineProperty(store, storeMeta, { value: { original: cloneStore(store), etag: blob?.etag }, enumerable: false });
+    return store;
+  }
+  await ensureStore();
+  const store = normalizeStore(JSON.parse(await readFile(storePath, "utf8")));
+  Object.defineProperty(store, storeMeta, { value: { original: cloneStore(store) }, enumerable: false });
+  return store;
+}
+
+export async function writeStore(store: Store) {
+  const normalized = normalizeStore(store) as StoreWithMeta;
+  if (!isBlobStorageConfigured) { await ensureStore(); await writeFile(storePath, JSON.stringify(normalized, null, 2), "utf8"); return; }
+  const meta = (store as StoreWithMeta)[storeMeta];
+  if (!meta?.etag) throw new Error("Concurrent store write refused because no authoritative ETag was available.");
+  let candidate = normalized;
+  let etag = meta.etag;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try { await writePrivateBlob("tenders/store.json", JSON.stringify(candidate, null, 2), "application/json", { ifMatch: etag }); return; }
+    catch (error) {
+      if (!isPreconditionFailure(error) || attempt === 4) throw error;
+      await sleep(25 * 2 ** attempt + Math.floor(Math.random() * 40));
+      const latest = await readStore() as StoreWithMeta;
+      candidate = normalizeStore(mergeConcurrentValue(meta.original, normalized, latest, "store") as Store);
+      const latestMeta = latest[storeMeta];
+      if (!latestMeta?.etag) throw new Error("Concurrent store retry refused because the latest store has no authoritative ETag.");
+      etag = latestMeta.etag;
+    }
+  }
+}
 function endOfDayIndia(date: string) { return new Date(`${date}T23:59:59+05:30`).getTime(); }
 function indiaBoundary(value: string, endOfDay = false) { if (!value) return Number.NaN; if (!value.includes("T")) return new Date(value + (endOfDay ? "T23:59:59+05:30" : "T00:00:00+05:30")).getTime(); return new Date(value.length === 16 ? value + ":00+05:30" : value.length === 19 ? value + "+05:30" : value).getTime(); }
 export function isTenderVisible(tender: TenderRecord, now = Date.now()) { return !tender.deletedAt && ["approved", "published"].includes(tender.status || "published") && now >= indiaBoundary(tender.collectionStartDate) && now <= indiaBoundary(tender.collectionEndDate, true); }
