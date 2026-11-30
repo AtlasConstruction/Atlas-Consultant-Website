@@ -1,4 +1,5 @@
 {
   "installCommand": "pnpm --dir preview install --frozen-lockfile",
-  "buildCommand": "pnpm --dir preview build"
+  "buildCommand": "pnpm --dir preview build",
+  "outputDirectory": "preview/.next"
 }
