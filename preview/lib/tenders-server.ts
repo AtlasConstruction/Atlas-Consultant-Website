@@ -48,7 +48,7 @@ function normalizeStore(value: Partial<Store>): Store {
   return store;
 }
 async function ensureStore() { await mkdir(path.join(root, "documents"), { recursive: true }); try { await readFile(storePath, "utf8"); } catch { await writeFile(storePath, JSON.stringify(emptyStore(), null, 2), "utf8"); } }
-function mergeConcurrentValue(original: unknown, desired: unknown, latest: unknown, path = "store"): unknown {
+export function mergeConcurrentValue(original: unknown, desired: unknown, latest: unknown, path = "store"): unknown {
   if (JSON.stringify(desired) === JSON.stringify(original)) return latest;
   if (JSON.stringify(latest) === JSON.stringify(original)) return desired;
   if (desired === null || latest === null || typeof desired !== "object" || typeof latest !== "object" || typeof original !== "object") {
@@ -93,6 +93,19 @@ function mergeConcurrentValue(original: unknown, desired: unknown, latest: unkno
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const isPreconditionFailure = (error: unknown) => error instanceof BlobPreconditionFailedError || (error instanceof Error && /precondition|etag/i.test(error.message));
+function assertUnique(values: string[], label: string) {
+  const seen = new Set<string>();
+  for (const value of values.filter(Boolean)) { if (seen.has(value)) throw new Error(`Duplicate ${label} rejected by storage invariant.`); seen.add(value); }
+}
+export function validateStoreBusinessInvariants(store: Store) {
+  assertUnique(store.users.map((user) => user.email.toLowerCase()), "contractor email");
+  assertUnique(store.manualPurchases.map((purchase) => `${purchase.tenderId}:${purchase.paymentReference.toLowerCase()}`), "manual payment reference");
+  assertUnique(store.orders.map((order) => order.razorpayOrderId), "payment order");
+  assertUnique(store.purchases.map((purchase) => purchase.paymentId), "payment");
+  assertUnique(store.downloadHistory.map((download) => download.id), "download event");
+  assertUnique(store.downloadRequests.filter((request) => ["pending", "approved", "consuming"].includes(request.status)).map((request) => `${request.userId}:${request.tenderId}`), "active download authorization");
+  assertUnique(store.adminSessions.map((session) => session.tokenHash), "admin session token");
+}
 
 export async function readStore(): Promise<Store> {
   if (isBlobStorageConfigured) {
@@ -109,6 +122,7 @@ export async function readStore(): Promise<Store> {
 
 export async function writeStore(store: Store) {
   const normalized = normalizeStore(store) as StoreWithMeta;
+  validateStoreBusinessInvariants(normalized);
   if (!isBlobStorageConfigured) { await ensureStore(); await writeFile(storePath, JSON.stringify(normalized, null, 2), "utf8"); return; }
   const meta = (store as StoreWithMeta)[storeMeta];
   if (!meta?.etag) throw new Error("Concurrent store write refused because no authoritative ETag was available.");
