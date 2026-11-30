@@ -49,6 +49,7 @@ function normalizeStore(value: Partial<Store>): Store {
 }
 async function ensureStore() { await mkdir(path.join(root, "documents"), { recursive: true }); try { await readFile(storePath, "utf8"); } catch { await writeFile(storePath, JSON.stringify(emptyStore(), null, 2), "utf8"); } }
 export function mergeConcurrentValue(original: unknown, desired: unknown, latest: unknown, path = "store"): unknown {
+  if ((path === "store.adminFailedAttempts" || path === "store.nextDownloadSequence") && typeof original === "number" && typeof desired === "number" && typeof latest === "number" && desired >= original && latest >= original) return latest + (desired - original);
   if (JSON.stringify(desired) === JSON.stringify(original)) return latest;
   if (JSON.stringify(latest) === JSON.stringify(original)) return desired;
   if (desired === null || latest === null || typeof desired !== "object" || typeof latest !== "object" || typeof original !== "object") {
@@ -69,6 +70,7 @@ export function mergeConcurrentValue(original: unknown, desired: unknown, latest
     for (const id of ids) {
       const before = originalById.get(id); const next = desiredById.get(id); const current = latestById.get(id);
       if (next === undefined) {
+        if (before !== undefined && current === undefined) throw new Error(`Concurrent consume/delete conflict at ${path}.${id}`);
         if (before !== undefined && JSON.stringify(current) !== JSON.stringify(before)) throw new Error(`Concurrent store conflict at ${path}.${id}`);
         continue;
       }
@@ -128,11 +130,11 @@ export async function writeStore(store: Store) {
   if (!meta?.etag) throw new Error("Concurrent store write refused because no authoritative ETag was available.");
   let candidate = normalized;
   let etag = meta.etag;
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 32; attempt += 1) {
     try { await writePrivateBlob("tenders/store.json", JSON.stringify(candidate, null, 2), "application/json", { ifMatch: etag }); return; }
     catch (error) {
-      if (!isPreconditionFailure(error) || attempt === 4) throw error;
-      await sleep(25 * 2 ** attempt + Math.floor(Math.random() * 40));
+      if (!isPreconditionFailure(error) || attempt === 31) throw error;
+      await sleep(Math.min(250, 25 * 2 ** attempt) + Math.floor(Math.random() * 40));
       const latest = await readStore() as StoreWithMeta;
       candidate = normalizeStore(mergeConcurrentValue(meta.original, normalized, latest, "store") as Store);
       const latestMeta = latest[storeMeta];
